@@ -23,6 +23,12 @@
           - sudo
         update_cache: true
 
+    # It comes along with the collectors, and fails at every start without a server's board.
+    - name: remove the driver for server boards
+      ansible.builtin.apt:
+        name: openipmi
+        state: absent
+
     # Only on the lab's side, like our other hosts.
     - name: share metrics with the lab
       ansible.builtin.copy:
@@ -58,6 +64,13 @@
         path: /etc/postfix/main.cf
         regexp: '^relayhost\s*='
         line: "relayhost = {{ mail_relay }}"
+      notify: reload postfix
+
+    # Proxmox doesn't come with it, and without it mail to root never leaves, like that of cron.
+    - name: create the database of mail aliases
+      ansible.builtin.command: newaliases
+      args:
+        creates: /etc/aliases.db
       notify: reload postfix
 
     - name: install the observer's command
