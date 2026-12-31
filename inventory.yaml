@@ -1,0 +1,16 @@
+kubernetes:
+  hosts:
+    kube01:
+      ansible_host: 192.168.50.231
+    kube02:
+      ansible_host: 192.168.50.232
+    kube03:
+      ansible_host: 192.168.50.233
+    kube04:
+      ansible_host: 192.168.50.234
+  vars:
+    # A new host only has root, so its first run needs `-e login=root`.
+    login: admin
+    ansible_user: "{{ login }}"
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+    ansible_python_interpreter: /usr/bin/python3

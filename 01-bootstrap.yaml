@@ -1,6 +1,7 @@
 - name: bootstrap admin user and harden ssh
   hosts: kubernetes
-  become: true
+  # A fresh Debian has no sudo, so the first run works as root directly.
+  become: "{{ ansible_user != 'root' }}"
   serial: 1
   tasks:
     - name: update system
@@ -37,6 +38,16 @@
         user: admin
         key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN1H+DW/wbAjrTBx6oLkHni4rfrwRfcXRjaWw3XW2BRk
         exclusive: true
+
+    # The next step locks root out, so make sure there's another way in.
+    - name: check that admin can log in and use sudo
+      ansible.builtin.command: id -u
+      become: true
+      vars:
+        ansible_user: admin
+      register: admin_id
+      changed_when: false
+      failed_when: admin_id.stdout != "0"
 
     - name: copy hardened sshd_config
       ansible.builtin.copy:
